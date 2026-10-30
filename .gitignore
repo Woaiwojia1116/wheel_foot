@@ -1,0 +1,112 @@
+# ==========================================================
+# wheel_foot  STM32F407 + FreeRTOS + FOC
+# 复刻本项目只需: 源码 / CubeMX 工程(.ioc) / CMake 脚本 / 链接脚本
+# 其余均可由构建过程或 CubeMX 重新生成
+# ==========================================================
+
+# ---------- CMake / Ninja 构建目录 ----------
+/build/
+/build-*/
+/cmake-build-*/
+
+# CMake 中间文件(出现在任意层级)
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeUserPresets.json
+compile_commands.json
+.ninja_deps
+.ninja_log
+.ninja_*
+build.ninja
+rules.ninja
+*.ninja
+/.cmake/
+DartConfiguration.tcl
+CTestTestfile.cmake
+Testing/
+
+# ---------- 编译输出与中间产物 ----------
+*.o
+*.obj
+*.a
+*.d
+*.su
+*.i
+*.s.tmp
+*.elf
+*.hex
+*.bin
+*.axf
+*.map
+*.lst
+*.sym
+*.lss
+*.out
+*.srec
+*.dmp
+
+# ---------- Keil MDK (若用 MDK-ARM 打开工程) ----------
+*.uvguix.*
+*.uvguix
+*.scvd.user
+*.bak
+*.dep
+*.crf
+*.lnp
+*.htm
+*.iex
+*.sct
+*.build_log.htm
+MDK-ARM/Objects/
+MDK-ARM/Listings/
+MDK-ARM/DebugConfig/
+Objects/
+Listings/
+
+# ---------- STM32CubeMX / CubeIDE ----------
+# .mxproject 由 CubeMX 依据 .ioc 自动重建，无需提交
+.mxproject
+*.ioc.bak
+.metadata/
+.settings/
+.project
+.cproject
+
+# ---------- 调试器 / 下载器 ----------
+JLinkLog.txt
+JLinkSettings.ini
+jlink.log
+*.svd
+openocd.log
+*.log
+
+# ---------- 覆盖率 / profiling ----------
+*.gcno
+*.gcda
+*.gcov
+*.profraw
+gmon.out
+
+# ---------- 编辑器 / IDE 本地配置 ----------
+.vscode/ipch/
+.vscode/*.log
+.idea/
+.vs/
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+.clangd/
+.cache/
+.ccls-cache/
+
+# ---------- AI / Agent 本地会话文件 ----------
+.claude/settings.local.json
+.zcode/
+
+# ---------- 操作系统垃圾文件 ----------
+Thumbs.db
+desktop.ini
+.DS_Store
