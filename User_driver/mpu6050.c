@@ -40,7 +40,7 @@ void MPU6050_Init(void)
 void MPU6050_GetData(MPU6050 *MPU6050_Data)
 {
 	uint8_t buf[14];
-	MPU6050_ReadBytes(0x3B, buf, 14);   // 0x3B ~ 0x48
+	MPU6050_ReadBytes(0x3B, buf, 14); 
 
 	MPU6050_Data->Accx  = (int16_t)((buf[0]  << 8) | buf[1]);   // 0x3B
 	MPU6050_Data->Accy  = (int16_t)((buf[2]  << 8) | buf[3]);   // 0x3D
@@ -51,24 +51,19 @@ void MPU6050_GetData(MPU6050 *MPU6050_Data)
 	MPU6050_Data->Gyroz = (int16_t)((buf[12] << 8) | buf[13]);  // 0x47
 }
 
-
 /* ========================== 模块描述符 ========================== */
-/* 姿态解算（自原 mpu6050Read_task 迁入，逻辑原样保留）。
- * 提频路径：本驱动走软件 I2C，14 字节读取约 1ms 且 busy-wait 占 CPU，
- * tick_period_ms 建议不低于 5ms（≤200Hz）。需要 1kHz 时迁移硬件 I2C2
- * （PB10/PB11 正是 I2C2 引脚）或改为 init 建任务 / deinit 删任务形态。 */
 void mpu6050_mod_slow_tick(module_t *self)
 {
 	static float Angle_xz  = 0;
 	static float Angle_gyro = 0;
-	static float Angle      = 10;
+	static float Angle      = 0;
 	static float Alpha      = 0.01;
 	static MPU6050 _M;
 
 	static uint32_t last_tick = 0;
 	uint32_t now = HAL_GetTick();
 	
-	uint32_t dt = (now - last_tick)*0.001f;
+	float dt = (now - last_tick)*0.001f;//孩子们，注意变量类型，都是泪
 
 	if (last_tick == 0) dt = self->tick_period_ms;
 
@@ -104,5 +99,5 @@ module_t mod_mpu6050 = {
 	.deinit         = NULL,
 	.fast_tick      = NULL,
 	.slow_tick      = mpu6050_mod_slow_tick,
-	.tick_period_ms = 10,
+	.tick_period_ms = 5,
 };

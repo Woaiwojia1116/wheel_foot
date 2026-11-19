@@ -1,0 +1,46 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "STM32F407 (Debug)",
+            // 优先使用 CMake 导出的编译数据库，包含全部 -I 与 -D，随构建自动更新
+            "compileCommands": "${workspaceFolder}/build/Debug/compile_commands.json",
+            // 以下 includePath / defines 仅在上面的编译数据库不存在时作为兜底
+            "compilerPath": "/usr/bin/arm-none-eabi-gcc",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c11",
+            "cppStandard": "c++17",
+            "defines": [
+                "USE_HAL_DRIVER",
+                "STM32F407xx",
+                "DEBUG"
+            ],
+            "includePath": [
+                "${workspaceFolder}/Core/Inc",
+                "${workspaceFolder}/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/Drivers/CMSIS/Include",
+                "${workspaceFolder}/Framework",
+                "${workspaceFolder}/BSP",
+                "${workspaceFolder}/User_app",
+                "${workspaceFolder}/User_driver",
+                "${workspaceFolder}/freertos/include",
+                "${workspaceFolder}/freertos/prot-gcc",
+                "${workspaceFolder}/freertos"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/Core",
+                    "${workspaceFolder}/Drivers",
+                    "${workspaceFolder}/Framework",
+                    "${workspaceFolder}/BSP",
+                    "${workspaceFolder}/User_app",
+                    "${workspaceFolder}/User_driver",
+                    "${workspaceFolder}/freertos"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ]
+}

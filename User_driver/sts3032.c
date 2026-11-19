@@ -55,7 +55,7 @@ static void Servo_WriteByte(uint8_t ID, uint8_t addr, uint8_t value)
 
 void Servo_init(uint8_t ID)
 {
-    HAL_UARTEx_ReceiveToIdle_DMA(&huart2,(uint8_t*)rxdata,sizeof(rxdata));
+    // HAL_UARTEx_ReceiveToIdle_DMA(&huart2,(uint8_t*)rxdata,sizeof(rxdata));
     __HAL_DMA_DISABLE_IT(&hdma_usart2_rx,DMA_IT_HT);
 }
 /*
@@ -163,7 +163,6 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
             else if (rxdata[2] == ID_two) position[1] = pos;
         }
     }
-
     HAL_UARTEx_ReceiveToIdle_DMA(&huart2, (uint8_t*)rxdata, sizeof(rxdata));
     __HAL_DMA_DISABLE_IT(&hdma_usart2_rx, DMA_IT_HT);
 }
@@ -173,7 +172,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 static int sts3032_mod_init(module_t *self)
 {
     (void)self;
-    Servo_init(ID_two);
+    // Servo_init(ID_two);
     return 0;
 }
 
@@ -186,16 +185,16 @@ static void sts3032_mod_deinit(module_t *self)
 void sts3032_mod_Control(module_t *self)
 {
     (void)self;
+    // printf("123\r\n");
 
     static uint8_t toggle = 0;
     static uint32_t num = 0;
     num++;
     if (toggle == 0) {
-        if(num<500)
-            Servo_ControlPosition(0x02,2000);
-        // Servo_Send_Read(0x01);
-        // Servo_ControlPosition(0x01, 2048);
-        toggle = 1;
+            Servo_ControlPosition(0x02,2100);
+            vTaskDelay(2);
+            Servo_ControlPosition(0x01,2100);
+            toggle = 1;
       }
 }
 

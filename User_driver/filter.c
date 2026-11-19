@@ -23,7 +23,8 @@
 
 //     return median3(buf[0], buf[1], buf[2]);
 // }
-float Tf = 0.17;
+float Tf = 0.15;
+
 
 /* ========================== 实例化低通 ========================== */
 void LowPassFilter_Init(LowPassFilter_t *f, float Tf_s)

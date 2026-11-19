@@ -11,7 +11,7 @@
  * 右轮：硬件 I2C1 读 AS5600（PB8/PB9，400kHz），TIM3 三相 PWM（PA6/PA7/PB0）
  *
  * 两轮机械镜像安装时，编码器正方向与电角度方向必然不同，只改对应
- * 实例的 enc_dir / foc_dir 即可，控制逻辑与其它参数不用动。 */
+ * 实例的 enc_dir / foc_dir 即可，控制逻辑与其它参数不用动 */
 
 Motor_t motor_left = {
     .name       = "motor_left",
@@ -37,8 +37,8 @@ Motor_t motor_right = {
     .htim       = &htim3,
     .pwm_ch     = { TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3 },
     .enc        = { HI2C_getAngle, HI2C_getVelocity }, /* 硬件 I2C1 通道 */
-    .enc_dir    = 1,
-    .foc_dir    = 1,
+    .enc_dir    = -1,
+    .foc_dir    = -1,
     .pole_pairs = 7,
     .wheel_r_mm = 11.0f,
     .vbus       = 12.0f,
@@ -70,7 +70,7 @@ static void setPwm(Motor_t *m, float Ua, float Ub, float Uc)
 
 /* 电角度 = 机械角度 × 极对数 × 方向 - 零电角 */
 static float _electricalAngle(const Motor_t *m, float mech_angle)
-{
+{   
     return _normalizeAngle((float)(m->foc_dir * m->pole_pairs) * mech_angle
                            - m->zero_electric_angle);
 }
@@ -99,6 +99,8 @@ static void setPhaseVoltage(Motor_t *m, float Uq, float Ud, float angle_el)
            Ua + Uoffect + vbus_half,
            Ub + Uoffect + vbus_half,
            Uc + Uoffect + vbus_half);
+
+    // printf("%f,%f,%f\r\n",(Ua + Uoffect + vbus_half),(Ub + Uoffect + vbus_half),Uc + Uoffect + vbus_half);
 }
 
 /* ========================== 生命周期 ========================== */
@@ -217,6 +219,7 @@ void Motor_ControlTick(Motor_t *m)
         m->tel_vel = (float)m->enc_dir
                    * (shaft_angle - m->last_angle) / m->dt;
     }
+
     m->last_angle = shaft_angle;
 
     float u_cmd = _constrain(u, -m->u_limit, m->u_limit);
@@ -274,10 +277,9 @@ static void bldc_mod_deinit(module_t *self)
 static void bldc_mod_fast_tick(module_t *self)
 {
     (void)self;
-    // for (size_t i = 0; i < MOTOR_COUNT; i++) {
-    //     Motor_ControlTick(s_motors[i]);
-    // }
-    Motor_ControlTick(s_motors[0]);
+    for (size_t i = 0; i < MOTOR_COUNT; i++) {
+        Motor_ControlTick(s_motors[i]);
+    }
 }
 
 module_t mod_bldc_foc = {

@@ -22,7 +22,10 @@ static void telemetry_slow_tick(module_t *self)
     //        Motor_GetErr(&motor_left),
     //        Motor_GetU(&motor_left),
     //        lqr_get_u());
-    printf("%f\r\n",lqr_get_u());
+    // printf("%f\r\n",lqr_get_u());
+    
+        // printf("%f\r\n", mpu6050_get_angle());
+    // printf("%f,%f\n",Motor_GetSpeed(&motor_left),Motor_GetSpeed(&motor_right));
 }
 
 module_t mod_telemetry = {

@@ -1,6 +1,6 @@
 #include "lqr_ctrl.h"
 
-static const float K[4] = {0.3172f, 0.02828f, 0.0185f, 0.06681f};
+static const float K[4] = {0.3732f, 0.0292f, 0.0185f, 0.06681f};
 
 /* 本周期控制量快照：10ms 任务写，telemetry 任务读 */
 static volatile float s_lqr_u = 0.0f;
@@ -31,7 +31,7 @@ static void lqr_task(void *arg)
 }
 
 /* 供遥测读取本周期控制量 */
-float lqr_get_u(void) {return s_lqr_u;}
+float lqr_get_u(void) {return s_lqr_u;} 
 
 static int lqr_mod_init(module_t *self)
 {

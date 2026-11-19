@@ -12,7 +12,7 @@ const IIC_Bus IIC_BUS_MPU6050 = { MPU6050_SCL_PORT, MPU6050_SCL_PIN,
 #define SCL_L(b)     HAL_GPIO_WritePin((b)->scl_port, (b)->scl_pin, GPIO_PIN_RESET)
 #define SDA_H(b)     HAL_GPIO_WritePin((b)->sda_port, (b)->sda_pin, GPIO_PIN_SET)
 #define SDA_L(b)     HAL_GPIO_WritePin((b)->sda_port, (b)->sda_pin, GPIO_PIN_RESET)
-#define SDA_READ(b)  HAL_GPIO_ReadPin ((b)->sda_port, (b)->sda_pin)
+#define SDA_READ(b)  HAL_GPIO_ReadPin ((b)->sda_port, (b)->sda_pin)                                                      
 
 /* ========================== GPIO 方向切换 ========================== */
 static void SCL_OUT(const IIC_Bus *bus)
