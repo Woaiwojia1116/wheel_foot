@@ -175,10 +175,12 @@ void Motor_SetTarget(Motor_t *m, float rad_s)
     @brief 速度闭环，控制周期 = m->dt（TIM2 中断里逐个电机调用）
     @param 目标速度为 rad/s，正方向由 enc_dir/foc_dir 统一到"轮子前进"
 */
+
 void Motor_ControlTick(Motor_t *m)
 {
     if (m == NULL || !m->enabled || !m->ready) return;
 
+    float u_cmd = 0;
     /* 整个控制周期只读一次编码器：速度和电角度共用同一读数。
        软件 I2C 一次约 0.5ms，读两遍会吞掉整个控制周期，
        饿死 SysTick/TIM7(优先级15) 导致调度器停摆 */
@@ -186,30 +188,33 @@ void Motor_ControlTick(Motor_t *m)
     float vel = m->enc.get_velocity(shaft_angle);
     vel = LowPassFilter_Update(&m->speed_lpf, vel);
 
-    float err = m->target - (float)m->enc_dir * vel;
+
+    u_cmd = m->target;
+    // float err = m->target - (float)m->enc_dir * vel;
 
     /* 换向（目标方向翻转）瞬间清空积分：旧方向的积分残留会继续"推着"
      * 原方向，是反向迟滞的主因；清零后由 P 项立即给出反向出力。
      * 用非零方向比较，目标途中经过 0 也不丢判。 */
-    int8_t dir = (int8_t)((m->target > 0.0f) - (m->target < 0.0f));
-    if (dir != 0) {
-        if (m->last_dir != 0 && dir != m->last_dir) {
-            m->integral = 0.0f;
-        }
-        m->last_dir = dir;
-    }
+    // int8_t dir = (int8_t)((m->target > 0.0f) - (m->target < 0.0f));
+    // if (dir != 0) {
+    //     if (m->last_dir != 0 && dir != m->last_dir) {
+    //         m->integral = 0.0f;
+    //     }
+    //     m->last_dir = dir;
+    // }
 
-    float u = m->kp * err + m->ki * m->integral
-            + m->kd * (err - m->last_err);
+
+    // float u = m->kp * err + m->ki * m->integral
+    //         + m->kd * (err - m->last_err);
 
     /* 输出已饱和且误差仍指向饱和方向时停止积分，抑制积分饱和 */
-    float sat = m->u_limit - 0.1f;
-    if (!((u > sat && err > 0.0f) || (u < -sat && err < 0.0f))) {
-        m->integral += err * m->dt;
-    }
+    // float sat = m->u_limit - 0.1f;
+    // if (!((u > sat && err > 0.0f) || (u < -sat && err < 0.0f))) {
+    //     m->integral += err;
+    // }
 
-    /* 位移：角度×半径逐拍累加（保留原实现的取整语义，单位 mm） */
-    m->displacement += m->enc_dir * (int32_t)(shaft_angle * m->wheel_r_mm);
+    /* 位移：角度×半径逐拍累加 弧度单位*/
+    // m->displacement += m->enc_dir * ((shaft_angle - m->last_angle));
 
     /* 单拍差分速度：不依赖滤波，调试时与滤波值对照 */
     if (!m->angle_valid) {
@@ -222,15 +227,15 @@ void Motor_ControlTick(Motor_t *m)
 
     m->last_angle = shaft_angle;
 
-    float u_cmd = _constrain(u, -m->u_limit, m->u_limit);
+    u_cmd = _constrain(u_cmd, -m->u_limit, m->u_limit);
     setPhaseVoltage(m, u_cmd, 0, _electricalAngle(m, shaft_angle));
 
     /* 遥测快照：只用本轮已有的计算结果，不增加 I2C 开销 */
-    m->tel_err   = err;
+    // m->tel_err   = err;
     m->tel_speed = (float)m->enc_dir * vel;
     m->tel_u     = u_cmd;
 
-    m->last_err = err;
+    // m->last_err = err;
 }
 
 /* ========================== 遥测 getter ========================== */

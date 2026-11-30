@@ -110,6 +110,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM3_Init();
   MX_I2C1_Init();
+  MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Init(&htim1);
   HAL_TIM_Base_Init(&htim2);
@@ -122,6 +123,7 @@ int main(void)
   module_register(&mod_bldc_foc);       /* init 内含 3s 零电角标定 */
   module_register(&mod_telemetry);
   module_register(&mod_lqr);
+  module_register(&mod_esp8266);
   module_init_all();                    /* 顺序: 编码器 → FOC → 遥测 */
 
   module_mgr_start();                   /* 创建 1ms 慢tick管理任务 */

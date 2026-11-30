@@ -26,32 +26,32 @@ void Servo_autoCalibrate(uint8_t ID)
 
     HAL_UART_Transmit(&huart2,data,8,100);
 }
-/*
-    * @brief 写舵机单个寄存器（LEN=4：指令+地址+数据+校验）
-    * @param ID：舵机ID
-    * @param addr：寄存器地址
-    * @param value：写入值
-*/
-static void Servo_WriteByte(uint8_t ID, uint8_t addr, uint8_t value)
-{
-    uint8_t data[8] = {0};
+// /*
+//     * @brief 写舵机单个寄存器（LEN=4：指令+地址+数据+校验）
+//     * @param ID：舵机ID
+//     * @param addr：寄存器地址
+//     * @param value：写入值
+// */
+// static void Servo_WriteByte(uint8_t ID, uint8_t addr, uint8_t value)
+// {
+//     uint8_t data[8] = {0};
 
-    data[0] = 0xFF;                 // 字头
-    data[1] = 0xFF;                 // 字头
-    data[2] = ID;                   // ID
-    data[3] = 0x04;                 // 长度：指令+地址+数据+校验
-    data[4] = 0x03;                 // 指令：写
-    data[5] = addr;                 // 寄存器地址
-    data[6] = value;                // 写入值
+//     data[0] = 0xFF;                 // 字头
+//     data[1] = 0xFF;                 // 字头
+//     data[2] = ID;                   // ID
+//     data[3] = 0x04;                 // 长度：指令+地址+数据+校验
+//     data[4] = 0x03;                 // 指令：写
+//     data[5] = addr;                 // 寄存器地址
+//     data[6] = value;                // 写入值
 
-    uint8_t checksum = 0;
-    for (uint8_t i = 2; i <= 6; i++) {
-        checksum += data[i];
-    }
-    data[7] = (uint8_t)(~checksum); // 校验和
+//     uint8_t checksum = 0;
+//     for (uint8_t i = 2; i <= 6; i++) {
+//         checksum += data[i];
+//     }
+//     data[7] = (uint8_t)(~checksum); // 校验和
 
-    HAL_UART_Transmit(&huart2, data, 8, 100);
-}
+//     HAL_UART_Transmit(&huart2, data, 8, 100);
+// }
 
 void Servo_init(uint8_t ID)
 {
@@ -172,7 +172,15 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 static int sts3032_mod_init(module_t *self)
 {
     (void)self;
-    // Servo_init(ID_two);
+    // printf("123\r\n");
+
+    static uint8_t toggle = 0;
+    if (toggle == 0) {
+            Servo_ControlPosition(0x02,2100);
+            vTaskDelay(2);
+            Servo_ControlPosition(0x01,2100);
+            toggle = 1;
+      }
     return 0;
 }
 
@@ -185,17 +193,16 @@ static void sts3032_mod_deinit(module_t *self)
 void sts3032_mod_Control(module_t *self)
 {
     (void)self;
-    // printf("123\r\n");
-
+    uint8_t target = sts3032_receive_date();
     static uint8_t toggle = 0;
-    static uint32_t num = 0;
-    num++;
+
+    /* 100ms 周期内交替下发：这次 ID2、下次 ID1，不再只执行一次 */
     if (toggle == 0) {
-            Servo_ControlPosition(0x02,2100);
-            vTaskDelay(2);
-            Servo_ControlPosition(0x01,2100);
-            toggle = 1;
-      }
+        Servo_ControlPosition(0x02, 1980 - target);
+    } else {
+        Servo_ControlPosition(0x01, 2048 + target);
+    }
+    toggle ^= 1;
 }
 
 module_t mod_sts3032 = {

@@ -54,6 +54,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     User_driver/PID.c
     User_driver/mpu6050.c
     User_driver/sts3032.c
+    User_driver/esp8266.c
     # ---- Board support / application ----
     BSP/IIC.c
     User_app/FOC.c

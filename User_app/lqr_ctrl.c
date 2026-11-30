@@ -7,26 +7,71 @@ static volatile float s_lqr_u = 0.0f;
 
 static TaskHandle_t s_lqr_task = NULL;
 
+
+#ifdef PID_OR_LQR
+    PID_ Speed_PID = {
+        .Kp = 0.33,
+        .Ki = 0.012,
+        .integral = 0,
+    };
+    PID_ Angle_PID = {
+        .Kp = 0.4,
+        .Kd = 0.007,
+    };
+#endif
+
 static void lqr_task(void *arg)
 {
     (void)arg;
     TickType_t last = xTaskGetTickCount();
     while (1) {
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(5));    /* 严格 5ms 控制周期 */
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(LQR_T));    /* 严格 5ms 控制周期 */
 
-        float u = 0.0f;
 
-        /* 例：u = -(K0*倾角 + K1*角速度 + K2*位移 + K3*轮速)，
-         *     位移/轮速由 Motor_GetDisplacement / Motor_GetVelocity 提供 */
-        // u = -(K[0] * mpu6050_get_angle() + 
-        //             K[1] * mpu6050_get_rate() + K[2] * Motor_GetDisplacement(&motor_left) + K[3] * Motor_GetVelocity(&motor_left));
-        u = -(K[0] * mpu6050_get_angle() + 
-                    K[1] * mpu6050_get_rate());
-        s_lqr_u = u;
-        /* 两轮同一个目标：左右轮安装方向差异由各电机实例的
-         * enc_dir / foc_dir 统一，不在控制层区分符号 */
-        Motor_SetTarget(&motor_left, u*0.5);
-        Motor_SetTarget(&motor_right, u*0.5);
+#ifdef PID_OR_LQR
+    float angle = mpu6050_get_angle();      /* 倾角 deg */
+    float rate  = mpu6050_get_rate();       /* 角速度 deg/s */
+
+
+    /* 目标轮速先固定 0（原地平衡）；接遥控时把 0.0f 换成给定 */
+    float v    = 0.5f * (Motor_GetSpeed(&motor_left)
+                            + Motor_GetSpeed(&motor_right));
+    float verr = v - 0.0f;
+
+    if (Speed_PID.Ki != 0.0f) {
+        Speed_PID.integral += verr * LQR_T;
+    }
+
+    float theta = Speed_PID.Kp * verr + Speed_PID.Ki * Speed_PID.integral;
+    if (theta > THETA_LIMIT) {
+        theta = THETA_LIMIT;
+        if (verr > 0.0f) Speed_PID.integral -= verr * LQR_T;
+    } else if (theta < -THETA_LIMIT) {
+        theta = -THETA_LIMIT;
+        if (verr < 0.0f) Speed_PID.integral -= verr * LQR_T;
+    }
+    float theta_ref = theta;
+
+    /* ---------- 内环：角度 PD，5ms 一次 ---------- */
+    float uq = -(Angle_PID.Kp * (angle - theta_ref) + Angle_PID.Kd * rate);
+
+#elif 
+
+    float u = 0.0f;
+
+    /* 例：u = -(K0*倾角 + K1*角速度 + K2*位移 + K3*轮速)，
+        *     位移/轮速由 Motor_GetDisplacement / Motor_GetVelocity 提供 */
+    // u = -(K[0] * mpu6050_get_angle() + 
+    //             K[1] * mpu6050_get_rate() + K[2] * Motor_GetDisplacement(&motor_left) + K[3] * Motor_GetVelocity(&motor_left));
+    u = -(K[0] * mpu6050_get_angle() + 
+                K[1] * mpu6050_get_rate());
+    s_lqr_u = u;
+#endif
+
+
+
+        Motor_SetTarget(&motor_left, uq*0.5);
+        Motor_SetTarget(&motor_right, uq*0.5);
     }
 }
 

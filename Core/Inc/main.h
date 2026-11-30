@@ -46,6 +46,7 @@ extern "C" {
 #include "sts3032.h"
 #include "telemetry.h"
 #include "lqr_ctrl.h"
+#include "esp8266.h"
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
